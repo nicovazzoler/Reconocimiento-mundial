@@ -1,0 +1,4 @@
+fastapi[standard]==0.142.2
+google-auth==2.63.4
+requests==2.34.2
+itsdangerous==2.2.0

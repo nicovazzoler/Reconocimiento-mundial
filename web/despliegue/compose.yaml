@@ -1,0 +1,32 @@
+# En el VPS esta carpeta es /srv/mapa y el código va en codigo/. Lo copia subir.sh desde la PC.
+name: mapa
+
+services:
+  app:
+    build: ./codigo
+    image: mapa-app
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    env_file: .env
+    environment:
+      CARPETA_DATOS: /datos
+    volumes:
+      - ./datos:/datos
+    # Sólo desde adentro del servidor: sin el 127.0.0.1, Docker se saltea el firewall.
+    ports:
+      - "127.0.0.1:${PUERTO:-8083}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/salud', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
